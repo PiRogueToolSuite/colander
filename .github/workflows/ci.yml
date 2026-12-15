@@ -63,6 +63,7 @@ jobs:
       packages: write
       id-token: write
       security-events: write
+      pull-requests: write
 
     steps:
       - name: Checkout repository
@@ -144,3 +145,14 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: sarif.output.json
+
+      - name: Comment image URL on PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DOCKER_METADATA_OUTPUT_VERSION }}
+        run: |
+          gh api "repos/$REPO/issues/$PR_NUMBER/comments" \
+            -f body="Docker image: \`$IMAGE\`"

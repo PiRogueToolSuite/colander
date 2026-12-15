@@ -146,13 +146,13 @@ jobs:
         with:
           sarif_file: sarif.output.json
 
-      - name: Comment image URL on PR
+      - name: "Announce on the PR that the docker image is available on the registry"
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DOCKER_METADATA_OUTPUT_VERSION }}
+          IMAGE: "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}" #${{ env.DOCKER_METADATA_OUTPUT_VERSION }}
         run: |
           gh api "repos/$REPO/issues/$PR_NUMBER/comments" \
-            -f body="Docker image: \`${IMAGE,,}}\`"
+            -f body="Docker image pushed on the registry: \`${IMAGE,,}}\`"

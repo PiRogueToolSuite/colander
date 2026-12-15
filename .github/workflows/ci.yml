@@ -155,4 +155,4 @@ jobs:
           IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DOCKER_METADATA_OUTPUT_VERSION }}
         run: |
           gh api "repos/$REPO/issues/$PR_NUMBER/comments" \
-            -f body="Docker image: \`$IMAGE\`"
+            -f body="Docker image: \`${IMAGE,,}}\`"
